@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Royal Password Vault</title>
+
+<style>
+:root {
+  --bg: #0b0614;
+  --card: #120a24;
+  --border: #2a1b4d;
+  --primary: #a78bfa;
+  --accent: #f5c77a;
+  --green: #4ade80;
+  --red: #f87171;
+}
+
+* { box-sizing: border-box }
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: radial-gradient(circle at top, #1a0f33, #05020b);
+  color: #fff;
+}
+
+.container {
+  max-width: 620px;
+  margin: 45px auto;
+  padding: 20px;
+}
+
+h2 {
+  text-align: center;
+  color: var(--accent);
+  margin-bottom: 30px;
+}
+
+.form {
+  background: linear-gradient(160deg, #160b2e, #0e071c);
+  padding: 26px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+}
+
+.input-group {
+  position: relative;
+}
+
+.form input {
+  width: 100%;
+  padding: 13px;
+  margin-top: 14px;
+  background: #0b0618;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: #fff;
+}
+
+.eye {
+  position: absolute;
+  right: 15px;
+  top: 55%;
+  transform: translateY(-50%);
+  cursor: pointer;
+  font-size: 18px;
+}
+
+.form button {
+  width: 100%;
+  padding: 13px;
+  margin-top: 14px;
+  background: linear-gradient(135deg, var(--primary), #7c5cff);
+  border: none;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  color: #fff;
+}
+
+.generate-btn {
+  background: #22c55e !important;
+}
+
+#error {
+  display: none;
+  margin-top: 12px;
+  text-align: center;
+  color: var(--red);
+  font-size: 14px;
+}
+
+.card {
+  margin-top: 22px;
+  padding: 18px;
+  background: linear-gradient(150deg, #160b2e, #0c071a);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+.card b { color: var(--accent) }
+.card small { color: #c4b5fd }
+
+.pass-input {
+  width: 100%;
+  margin-top: 10px;
+  padding: 11px;
+  background: #0b0618;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: #e9d5ff;
+}
+
+.btns {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.btns button {
+  flex: 1;
+  padding: 9px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.show-btn { background: #fcd34d }
+.copy-btn { background: #4ade80 }
+.edit-btn { background: #60a5fa }
+.del-btn { background: #ef4444; color: #fff }
+
+@media(max-width:520px) {
+  .btns { flex-direction: column }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h2>Royal Password Vault 👑</h2>
+
+<form class="form" onsubmit="save(event)">
+  <input id="site" placeholder="Website / App name" required>
+  <input id="user" placeholder="Username / Email" required>
+
+  <div class="input-group">
+    <input id="pass" placeholder="Password" type="password" required>
+    <span class="eye" onclick="toggleMainPass()">👁</span>
+  </div>
+
+  <button type="button" class="generate-btn" onclick="generatePassword()">
+    Generate Strong Password
+  </button>
+
+  <button type="submit">Save Securely</button>
+  <p id="error"></p>
+</form>
+
+<div id="list"></div>
+</div>
+
+<script>
+const site = document.getElementById("site");
+const user = document.getElementById("user");
+const pass = document.getElementById("pass");
+const list = document.getElementById("list");
+const error = document.getElementById("error");
+
+function validateEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+function validatePassword(password) {
+
+  if (password.length < 8)
+    return "Password must be at least 8 characters long";
+
+  if (!/[A-Z]/.test(password))
+    return "Must include at least one uppercase letter";
+
+  if (!/[a-z]/.test(password))
+    return "Must include at least one lowercase letter";
+
+  if (!/[0-9]/.test(password))
+    return "Must include at least one number";
+
+  if (!/[@#$%&*]/.test(password))
+    return "Must include at least one special character (@#$%&*)";
+
+  return null;
+}
+
+function generatePassword() {
+
+  const upper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  const lower = "abcdefghijklmnopqrstuvwxyz";
+  const numbers = "0123456789";
+  const special = "@#$%&*";
+
+  const all = upper + lower + numbers + special;
+
+  let password = "";
+
+  password += upper[Math.floor(Math.random() * upper.length)];
+  password += lower[Math.floor(Math.random() * lower.length)];
+  password += numbers[Math.floor(Math.random() * numbers.length)];
+  password += special[Math.floor(Math.random() * special.length)];
+
+  for (let i = 0; i < 8; i++) {
+    password += all[Math.floor(Math.random() * all.length)];
+  }
+
+  password = password.split('').sort(() => 0.5 - Math.random()).join('');
+
+  pass.value = password;
+}
+
+function save(e) {
+  e.preventDefault();
+
+  if (!site.value || !user.value || !pass.value) {
+    showError("⚠️ Please fill all fields");
+    return;
+  }
+
+  if (!validateEmail(user.value)) {
+    showError("⚠️ Enter valid email");
+    return;
+  }
+
+  const passError = validatePassword(pass.value);
+  if (passError) {
+    showError("⚠️ " + passError);
+    return;
+  }
+
+  hideError();
+
+  const key = "password_" + site.value.toLowerCase();
+
+  const data = {
+    site: site.value,
+    user: user.value,
+    pass: pass.value
+  };
+
+  localStorage.setItem(key, JSON.stringify(data));
+
+  site.value = "";
+  user.value = "";
+  pass.value = "";
+
+  render();
+}
+
+function showError(msg) {
+  error.style.display = "block";
+  error.innerText = msg;
+}
+
+function hideError() {
+  error.style.display = "none";
+}
+
+function render() {
+  list.innerHTML = "";
+
+  Object.keys(localStorage)
+    .filter(k => k.startsWith("password_"))
+    .reverse()
+    .forEach(key => {
+
+      const d = JSON.parse(localStorage.getItem(key));
+
+      list.innerHTML += `
+      <div class="card">
+        <b>${d.site}</b><br>
+        <small>${d.user}</small>
+
+        <input type="password" class="pass-input" value="${d.pass}" readonly>
+
+        <div class="btns">
+          <button class="show-btn" onclick="togglePass(this)">View</button>
+          <button class="copy-btn" onclick="copyPass('${key}')">Copy</button>
+          <button class="edit-btn" onclick="editPassword(this,'${key}')">Edit</button>
+          <button class="del-btn" onclick="delPass('${key}')">Delete</button>
+        </div>
+      </div>`;
+    });
+}
+
+function toggleMainPass() {
+  pass.type = pass.type === "password" ? "text" : "password";
+}
+
+function togglePass(btn) {
+  const input = btn.parentElement.previousElementSibling;
+  input.type = input.type === "password" ? "text" : "password";
+}
+
+function copyPass(key) {
+  const data = JSON.parse(localStorage.getItem(key));
+  navigator.clipboard.writeText(data.pass);
+  alert("Password copied ✔");
+}
+
+function editPassword(btn, key) {
+
+  const card = btn.closest(".card");
+  const input = card.querySelector(".pass-input");
+
+  if (btn.innerText === "Edit") {
+
+    input.removeAttribute("readonly");
+    input.type = "text";
+    input.focus();
+    btn.innerText = "Save";
+
+  } else {
+
+    const newPass = input.value;
+
+    const passError = validatePassword(newPass);
+    if (passError) {
+      alert(passError);
+      return;
+    }
+
+    const data = JSON.parse(localStorage.getItem(key));
+    data.pass = newPass;
+
+    localStorage.setItem(key, JSON.stringify(data));
+
+    input.setAttribute("readonly", true);
+    input.type = "password";
+    btn.innerText = "Edit";
+
+    alert("Password updated ✔");
+  }
+}
+
+function delPass(key) {
+  if (confirm("Delete this password?")) {
+    localStorage.removeItem(key);
+    render();
+  }
+}
+
+render();
+</script>
+
+</body>
+</html>
